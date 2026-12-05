@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "anansi.lastfm-scrobbler",
+  "name": "Last.fm Scrobbler",
+  "version": "1.0.0",
+  "author": "anansi",
+  "license": "MIT",
+  "description": "Scrobbles YouTube Music playback to Last.fm via MPRIS.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Last.fm",
+    "description": "YouTube Music scrobbler for Last.fm with now-playing status and recent scrobbles.",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "enabled": true,
+      "youtubeMusicOnly": true,
+      "scrobbleThresholdPercent": 50
+    },
+    "schema": [
+      {
+        "key": "enabled",
+        "type": "boolean",
+        "label": "Enable scrobbling",
+        "defaultValue": true
+      },
+      {
+        "key": "youtubeMusicOnly",
+        "type": "boolean",
+        "label": "YouTube Music only",
+        "defaultValue": true
+      },
+      {
+        "key": "scrobbleThresholdPercent",
+        "type": "integer",
+        "label": "Scrobble threshold (%)",
+        "min": 25,
+        "max": 90,
+        "step": 5,
+        "defaultValue": 50
+      }
+    ]
+  }
+}

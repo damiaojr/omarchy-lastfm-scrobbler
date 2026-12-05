@@ -1,0 +1,41 @@
+{
+  "panel.title": "Last.fm Scrobbler",
+  "status.connectedAs": "Connected as %1",
+  "status.needsAuth": "Ready to authorize with Last.fm",
+  "status.needsKeys": "API keys needed",
+  "action.on": "On",
+  "action.off": "Off",
+  "action.scrobbleNow": "Scrobble",
+  "action.connectLastfm": "Connect Last.fm",
+  "action.finishAuth": "Finish Auth",
+  "action.refresh": "Refresh",
+  "nowPlaying.playing": "Now playing",
+  "nowPlaying.paused": "Paused",
+  "nowPlaying.nothing": "No YouTube Music playback detected",
+  "scrobble.done": "Scrobbled",
+  "scrobble.tooShort": "Track too short to scrobble",
+  "scrobble.remaining": "Scrobbling in %1s",
+  "auth.instructionsKeys": "Add your Last.fm api_key and api_secret to %1, then click Refresh.",
+  "auth.instructionsReady": "Click Connect Last.fm to authorize in your browser, then click Finish Auth.",
+  "auth.requesting": "Requesting authorization token…",
+  "auth.openedBrowser": "Opened Last.fm in your browser. Approve access, then click Finish Auth.",
+  "auth.completing": "Completing Last.fm authorization…",
+  "auth.connected": "Connected to Last.fm.",
+  "error.generic": "Last.fm request failed.",
+  "error.scrobbleFailed": "Scrobble failed — queued for retry.",
+  "recent.header": {
+    "one": "Recent (%1 scrobble)",
+    "other": "Recent (%1 scrobbles)"
+  },
+  "filter.ytmOnly": "YouTube Music only",
+  "filter.allPlayers": "All players",
+  "queue.pending": {
+    "one": "%1 queued",
+    "other": "%1 queued"
+  },
+  "tooltip.notConnected": "Last.fm Scrobbler — Not connected",
+  "tooltip.paused": "Last.fm Scrobbler — Paused",
+  "tooltip.scrobbled": "Scrobbled: %1",
+  "tooltip.nowPlaying": "Playing: %1",
+  "tooltip.idle": "Last.fm Scrobbler — %1"
+}
