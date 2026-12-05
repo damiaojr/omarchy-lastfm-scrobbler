@@ -60,8 +60,25 @@ def write_private_json(path: str, payload: object) -> None:
                 pass
 
 
+def enforce_private_file(path: str) -> bool:
+    """Ensure an existing credential file is readable/writable only by its owner."""
+    try:
+        st = os.stat(path)
+        if stat.S_IMODE(st.st_mode) & 0o077:
+            os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
+        if os.path.isdir(CONFIG_DIR):
+            dir_st = os.stat(CONFIG_DIR)
+            if stat.S_IMODE(dir_st.st_mode) & 0o077:
+                os.chmod(CONFIG_DIR, 0o700)
+        return True
+    except OSError:
+        return False
+
+
 def load_credentials() -> dict:
     if not os.path.exists(CREDENTIALS_PATH):
+        return {}
+    if not enforce_private_file(CREDENTIALS_PATH):
         return {}
     try:
         with open(CREDENTIALS_PATH, "r", encoding="utf-8") as fh:

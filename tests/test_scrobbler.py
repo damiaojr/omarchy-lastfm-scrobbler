@@ -51,6 +51,20 @@ class TestLastfmHelper(unittest.TestCase):
             mode = stat.S_IMODE(os.stat(target).st_mode)
             self.assertEqual(mode, 0o600)
 
+    def test_load_credentials_tightens_loose_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.mod.CONFIG_DIR = tmp
+            target = os.path.join(tmp, "credentials.json")
+            self.mod.CREDENTIALS_PATH = target
+            with open(target, "w", encoding="utf-8") as fh:
+                json.dump({"api_key": "k", "api_secret": "s"}, fh)
+            os.chmod(target, 0o644)
+            os.chmod(tmp, 0o755)
+            creds = self.mod.load_credentials()
+            self.assertEqual(creds.get("api_key"), "k")
+            self.assertEqual(stat.S_IMODE(os.stat(target).st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(os.stat(tmp).st_mode), 0o700)
+
 
 class TestScrobblerModelJS(unittest.TestCase):
     def _run_js(self, expr: str):
