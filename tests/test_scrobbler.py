@@ -80,6 +80,15 @@ class TestLastfmHelper(unittest.TestCase):
             # Target file permissions must remain untouched
             self.assertEqual(stat.S_IMODE(os.stat(real_file).st_mode), 0o644)
 
+    def test_effective_credentials_uses_defaults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.mod.CONFIG_DIR = tmp
+            self.mod.CREDENTIALS_PATH = os.path.join(tmp, "credentials.json")
+            creds = self.mod.effective_credentials()
+            self.assertEqual(creds["api_key"], self.mod.DEFAULT_API_KEY)
+            self.assertEqual(creds["api_secret"], self.mod.DEFAULT_API_SECRET)
+            self.assertEqual(creds["session_key"], "")
+
 
 class TestScrobblerModelJS(unittest.TestCase):
     def _run_js(self, expr: str):

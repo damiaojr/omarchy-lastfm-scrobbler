@@ -18,20 +18,11 @@ omarchy plugin add https://github.com/damiaojr/omarchy-lastfm-scrobbler --enable
 
 ## Setup
 
-1. Create a Last.fm API account at <https://www.last.fm/api/account/create> to get an `api_key` and `api_secret`.
-2. Save them to `~/.config/omarchy/lastfm-scrobbler/credentials.json`:
+1. Click the **󰎈** icon in the Omarchy bar.
+2. Click **Connect Last.fm** to approve access in your browser.
+3. Click **Finish Auth** — your personal Last.fm `session_key` is saved locally in `~/.config/omarchy/lastfm-scrobbler/credentials.json` (`0600`).
 
-```bash
-mkdir -p ~/.config/omarchy/lastfm-scrobbler && chmod 700 ~/.config/omarchy/lastfm-scrobbler && cat <<'EOF' > ~/.config/omarchy/lastfm-scrobbler/credentials.json
-{
-  "api_key": "YOUR_API_KEY",
-  "api_secret": "YOUR_API_SECRET"
-}
-EOF
-chmod 600 ~/.config/omarchy/lastfm-scrobbler/credentials.json
-```
-
-3. Click the **󰎈** icon in the Omarchy bar, click **Refresh**, then **Connect Last.fm** to approve access in your browser, and finally **Finish Auth**.
+*(Optional)* If you prefer to use your own Last.fm API key and secret instead of the built-in application credentials, you can set `api_key` and `api_secret` in `~/.config/omarchy/lastfm-scrobbler/credentials.json`.
 
 ## Dependencies
 

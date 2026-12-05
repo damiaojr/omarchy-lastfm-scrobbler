@@ -13,6 +13,10 @@ import urllib.request
 
 API_URL = "https://ws.audioscrobbler.com/2.0/"
 AUTH_URL = "https://www.last.fm/api/auth/"
+# Built-in Last.fm application credentials (identifies this plugin, not the user).
+# Users can optionally override these in ~/.config/omarchy/lastfm-scrobbler/credentials.json.
+DEFAULT_API_KEY = "358936cd496aa906ba765d4c2e4ffe23"
+DEFAULT_API_SECRET = "3a828c8c8020b6d8d85777e920cfc98d"
 REQUEST_TIMEOUT_SEC = 10
 MAX_RESPONSE_BYTES = 65536
 MAX_TEXT_LEN = 200
@@ -116,6 +120,17 @@ def load_credentials() -> dict:
         return {}
 
 
+def effective_credentials() -> dict:
+    """Return user credentials with built-in application key/secret defaults."""
+    creds = load_credentials()
+    return {
+        "api_key": creds.get("api_key") or DEFAULT_API_KEY,
+        "api_secret": creds.get("api_secret") or DEFAULT_API_SECRET,
+        "session_key": creds.get("session_key", ""),
+        "username": creds.get("username", ""),
+    }
+
+
 def sign_params(params: dict, api_secret: str) -> str:
     parts = []
     for key in sorted(params.keys()):
@@ -188,7 +203,7 @@ def save_queue(items: list) -> None:
 
 
 def cmd_status() -> dict:
-    creds = load_credentials()
+    creds = effective_credentials()
     queue = load_queue()
     return {
         "ok": True,
@@ -203,9 +218,9 @@ def cmd_status() -> dict:
 
 
 def cmd_auth_url() -> dict:
-    creds = load_credentials()
+    creds = effective_credentials()
     if not creds.get("api_key") or not creds.get("api_secret"):
-        return {"ok": False, "error": "Missing api_key or api_secret in credentials.json"}
+        return {"ok": False, "error": "Missing api_key or api_secret"}
 
     res = api_request(
         {"method": "auth.getToken", "api_key": creds["api_key"]},
@@ -223,9 +238,10 @@ def cmd_auth_url() -> dict:
 
 
 def cmd_auth_complete(token: str) -> dict:
-    creds = load_credentials()
+    stored = load_credentials()
+    creds = effective_credentials()
     if not creds.get("api_key") or not creds.get("api_secret"):
-        return {"ok": False, "error": "Missing api_key or api_secret in credentials.json"}
+        return {"ok": False, "error": "Missing api_key or api_secret"}
     token = clamp_str(token, 128)
     if not token:
         return {"ok": False, "error": "Missing auth token"}
@@ -244,14 +260,16 @@ def cmd_auth_complete(token: str) -> dict:
     if not session_key:
         return {"ok": False, "error": "Last.fm did not return a session key"}
 
-    creds["session_key"] = session_key
-    creds["username"] = username
-    write_private_json(CREDENTIALS_PATH, creds)
+    to_save = {"session_key": session_key, "username": username}
+    if stored.get("api_key") and stored.get("api_secret"):
+        to_save["api_key"] = stored["api_key"]
+        to_save["api_secret"] = stored["api_secret"]
+    write_private_json(CREDENTIALS_PATH, to_save)
     return {"ok": True, "username": username}
 
 
 def cmd_now_playing(artist: str, track: str, album: str, duration: str) -> dict:
-    creds = load_credentials()
+    creds = effective_credentials()
     if not creds.get("session_key"):
         return {"ok": False, "error": "Not authenticated"}
 
@@ -302,7 +320,7 @@ def scrobble_single(creds: dict, item: dict) -> dict:
 
 
 def cmd_scrobble(artist: str, track: str, album: str, timestamp: str, duration: str) -> dict:
-    creds = load_credentials()
+    creds = effective_credentials()
     if not creds.get("session_key"):
         return {"ok": False, "error": "Not authenticated"}
 
