@@ -33,6 +33,23 @@ chmod 600 ~/.config/omarchy/lastfm-scrobbler/credentials.json
 
 3. Click the **󰎈** icon in the Omarchy bar, click **Refresh**, then **Connect Last.fm** to approve access in your browser, and finally **Finish Auth**.
 
+## Dependencies
+
+- `python3` (standard library only — no third-party Python packages required)
+- An MPRIS-compatible media player (e.g. YouTube Music webapp in Chrome/Chromium/Firefox, or a YouTube Music desktop app)
+
+## Removal
+
+```bash
+omarchy plugin remove anansi.lastfm-scrobbler
+```
+
+To also remove your stored Last.fm credentials and offline scrobble queue:
+
+```bash
+rm -rf ~/.config/omarchy/lastfm-scrobbler
+```
+
 ## Tests
 
 ```bash
