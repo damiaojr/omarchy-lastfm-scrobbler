@@ -60,28 +60,44 @@ def write_private_json(path: str, payload: object) -> None:
                 pass
 
 
-def enforce_private_file(path: str) -> bool:
-    """Ensure an existing credential file is readable/writable only by its owner."""
+def enforce_private_dir(path: str) -> bool:
+    """Verify CONFIG_DIR is a non-symlink directory owned by the current user and tighten to 0700."""
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
-        st = os.stat(path)
+        dir_fd = os.open(path, flags)
+    except OSError:
+        return False
+    try:
+        st = os.fstat(dir_fd)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+            return False
         if stat.S_IMODE(st.st_mode) & 0o077:
-            os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
-        if os.path.isdir(CONFIG_DIR):
-            dir_st = os.stat(CONFIG_DIR)
-            if stat.S_IMODE(dir_st.st_mode) & 0o077:
-                os.chmod(CONFIG_DIR, 0o700)
+            os.fchmod(dir_fd, 0o700)
         return True
     except OSError:
         return False
+    finally:
+        os.close(dir_fd)
 
 
 def load_credentials() -> dict:
     if not os.path.exists(CREDENTIALS_PATH):
         return {}
-    if not enforce_private_file(CREDENTIALS_PATH):
+    if not enforce_private_dir(CONFIG_DIR):
+        return {}
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(CREDENTIALS_PATH, flags)
+    except OSError:
         return {}
     try:
-        with open(CREDENTIALS_PATH, "r", encoding="utf-8") as fh:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+            os.close(fd)
+            return {}
+        if stat.S_IMODE(st.st_mode) & 0o077:
+            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
+        with os.fdopen(fd, "r", encoding="utf-8") as fh:
             raw = fh.read(MAX_RESPONSE_BYTES)
         data = json.loads(raw)
         if not isinstance(data, dict):
@@ -93,6 +109,10 @@ def load_credentials() -> dict:
             "username": clamp_str(data.get("username", ""), 128),
         }
     except (OSError, ValueError):
+        try:
+            os.close(fd)
+        except OSError:
+            pass
         return {}
 
 

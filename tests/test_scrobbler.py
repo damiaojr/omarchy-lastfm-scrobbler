@@ -65,6 +65,21 @@ class TestLastfmHelper(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(os.stat(target).st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(os.stat(tmp).st_mode), 0o700)
 
+    def test_load_credentials_rejects_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.mod.CONFIG_DIR = tmp
+            real_file = os.path.join(tmp, "real.json")
+            link_file = os.path.join(tmp, "credentials.json")
+            with open(real_file, "w", encoding="utf-8") as fh:
+                json.dump({"api_key": "k", "api_secret": "s"}, fh)
+            os.chmod(real_file, 0o644)
+            os.symlink(real_file, link_file)
+            self.mod.CREDENTIALS_PATH = link_file
+            creds = self.mod.load_credentials()
+            self.assertEqual(creds, {})
+            # Target file permissions must remain untouched
+            self.assertEqual(stat.S_IMODE(os.stat(real_file).st_mode), 0o644)
+
 
 class TestScrobblerModelJS(unittest.TestCase):
     def _run_js(self, expr: str):
