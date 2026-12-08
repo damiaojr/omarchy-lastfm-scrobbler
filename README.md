@@ -2,6 +2,8 @@
 
 An [Omarchy](https://omarchy.org/) shell bar widget plugin that scrobbles YouTube Music (and optionally any MPRIS media player) to Last.fm.
 
+![Last.fm Scrobbler Panel](preview.png)
+
 ## Features
 
 - **YouTube Music detection** — Works with YouTube Music desktop apps and Chromium/Chrome/Brave/Firefox YouTube Music webapps via MPRIS.
@@ -11,6 +13,8 @@ An [Omarchy](https://omarchy.org/) shell bar widget plugin that scrobbles YouTub
 - **In-bar panel** — Shows now-playing status, scrobble progress, manual scrobble button, recent scrobbles, and a quick toggle between **YouTube Music only** and **All players**.
 
 ## Install
+
+Install from the [Omarchy Plugin Marketplace](https://plugins.omarchy.org/plugin.html?id=anansi.lastfm-scrobbler) or directly via CLI:
 
 ```bash
 omarchy plugin add https://github.com/damiaojr/omarchy-lastfm-scrobbler --enable
