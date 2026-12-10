@@ -22,7 +22,7 @@ omarchy plugin add https://github.com/damiaojr/omarchy-lastfm-scrobbler --enable
 
 ## Setup
 
-1. Click the **󰎈** icon in the Omarchy bar.
+1. Click the **󰎈** icon in the Omarchy bar tray (`<`).
 2. Click **Connect Last.fm** to approve access in your browser.
 3. Click **Finish Auth** — your personal Last.fm `session_key` is saved locally in `~/.config/omarchy/lastfm-scrobbler/credentials.json` (`0600`).
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "anansi.lastfm-scrobbler",
   "name": "Last.fm Scrobbler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "anansi",
   "license": "MIT",
   "description": "Scrobbles YouTube Music playback to Last.fm via MPRIS.",
@@ -17,7 +17,7 @@
     "description": "YouTube Music scrobbler for Last.fm with now-playing status and recent scrobbles.",
     "category": "Media",
     "allowMultiple": false,
-    "defaultSection": "right",
+    "defaultSection": "tray",
     "defaults": {
       "enabled": true,
       "youtubeMusicOnly": true,
