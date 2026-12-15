@@ -5,7 +5,7 @@
   "version": "1.0.1",
   "author": "anansi",
   "license": "MIT",
-  "description": "Scrobbles YouTube Music playback to Last.fm via MPRIS.",
+  "description": "Automatic Last.fm scrobbling for YouTube Music via MPRIS with a native Omarchy bar popup. Track live now-playing progress, trigger manual scrobbles, queue offline listens for retry, and connect with quick browser authorization.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Last.fm",
-    "description": "YouTube Music scrobbler for Last.fm with now-playing status and recent scrobbles.",
+    "description": "Automatic Last.fm scrobbling for YouTube Music via MPRIS with a native Omarchy bar popup. Track live now-playing progress, trigger manual scrobbles, queue offline listens for retry, and connect with quick browser authorization.",
     "category": "Media",
     "allowMultiple": false,
     "defaultSection": "tray",
