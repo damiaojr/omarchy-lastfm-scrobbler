@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python helper
+        run: python3 -m py_compile lastfm.py
+
+      - name: Run unit tests
+        run: python3 tests/test_scrobbler.py -v
+
+      - name: Validate manifest.json and i18n/en.json
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const assert = require("node:assert/strict");
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            assert.equal(manifest.schemaVersion, 1);
+            assert.equal(manifest.id, "anansi.lastfm-scrobbler");
+            assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+            assert.equal(manifest.license, "MIT");
+            assert.ok(Array.isArray(manifest.kinds) && manifest.kinds.includes("bar-widget"));
+            assert.ok(manifest.entryPoints && typeof manifest.entryPoints === "object", "Missing entryPoints");
+            const entries = Object.entries(manifest.entryPoints);
+            assert.ok(entries.length > 0, "entryPoints must not be empty");
+            for (const [name, relPath] of entries) {
+              assert.ok(typeof relPath === "string" && fs.existsSync(relPath), `Missing entryPoint ${name}: ${relPath}`);
+            }
+
+            const catalog = JSON.parse(fs.readFileSync("i18n/en.json", "utf8"));
+            assert.ok(catalog && typeof catalog === "object" && !Array.isArray(catalog), "i18n/en.json must be an object");
+            const keys = Object.keys(catalog);
+            assert.ok(keys.length > 0, "i18n/en.json must not be empty");
+            for (const key of keys) {
+              const val = catalog[key];
+              if (typeof val === "string") {
+                assert.ok(val.trim().length > 0, `Empty translation string for ${key}`);
+              } else {
+                assert.ok(val && typeof val === "object" && !Array.isArray(val), `Invalid value for ${key}`);
+                assert.ok(typeof val.one === "string" && val.one.trim().length > 0, `Missing plural .one for ${key}`);
+                assert.ok(typeof val.other === "string" && val.other.trim().length > 0, `Missing plural .other for ${key}`);
+              }
+            }
+            console.log(`Validated manifest.json (v${manifest.version}) and ${keys.length} i18n keys in i18n/en.json`);
+          '
